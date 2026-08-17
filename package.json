@@ -1,0 +1,15 @@
+{
+  "name": "pdf-report-generator",
+  "version": "1.0.0",
+  "description": "Query orders with SQL, render the result to a PDF with Playwright, and serve the file by link (FlyRank Backend Track W4 - A8)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node seed.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "playwright": "1.61.0"
+  }
+}
