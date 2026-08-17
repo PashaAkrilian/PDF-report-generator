@@ -30,4 +30,11 @@ function getReportData(db) {
   };
 }
 
-module.exports = { getReportData };
+// Separate from getReportData() on purpose: this isn't an aggregation, it's
+// the raw rows Stage 3's long table renders (all orders, long on purpose —
+// that's what exposes the page-break trap).
+function getAllOrders(db) {
+  return db.prepare('SELECT id, customer, product, amount, created_at FROM orders ORDER BY created_at').all();
+}
+
+module.exports = { getReportData, getAllOrders };
