@@ -21,6 +21,24 @@ app.get('/health', (req, res) => {
 // (At what point would that stop being fine? See the README.)
 app.post('/reports', async (req, res) => {
   const db = getDb();
+  const force = req.body?.force === true;
+
+  // Idempotency: a report already generated today is reused instead of
+  // rebuilt. `force: true` skips this and always generates a fresh one.
+  if (!force) {
+    const existing = db
+      .prepare(`
+        SELECT id, created_at FROM reports
+        WHERE date(created_at) = date('now') AND path != ''
+        ORDER BY created_at DESC
+        LIMIT 1
+      `)
+      .get();
+
+    if (existing) {
+      return res.status(200).json({ id: existing.id, file: `/reports/${existing.id}/file` });
+    }
+  }
 
   try {
     const reportData = getReportData(db);
