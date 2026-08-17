@@ -3,7 +3,14 @@ const path = require('path');
 
 const DB_PATH = path.join(__dirname, 'report.db');
 
+// Single shared connection, opened lazily and reused for the life of the
+// process — server.js's routes all go through the same handle instead of
+// each opening its own.
+let instance = null;
+
 function getDb() {
+  if (instance) return instance;
+
   const db = new DatabaseSync(DB_PATH);
 
   db.exec(`
@@ -22,7 +29,8 @@ function getDb() {
     );
   `);
 
-  return db;
+  instance = db;
+  return instance;
 }
 
 module.exports = { getDb, DB_PATH };
